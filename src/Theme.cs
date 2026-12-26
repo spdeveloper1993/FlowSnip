@@ -60,7 +60,7 @@ namespace FlowSnip
             Cursor = Cursors.Hand;
             Font = new Font("Segoe UI", look == ButtonLook.Rail ? 8f : 9f);
             Size = look == ButtonLook.Rail
-                ? new Size(S(76), S(56))
+                ? new Size(S(76), S(50))
                 : new Size(TextRenderer.MeasureText(text, Font).Width + S(glyph == null ? 32 : 48), S(34));
         }
 
@@ -88,17 +88,17 @@ namespace FlowSnip
         {
             if (Enabled && (_selected || _hover))
                 using (var back = new SolidBrush(_selected ? Theme.RailHover : Color.FromArgb(18, 255, 255, 255)))
-                using (var path = Theme.Rounded(new RectangleF(S(8), S(3), Width - S(16), Height - S(6)), S(8)))
+                using (var path = Theme.Rounded(new RectangleF(S(8), S(2), Width - S(16), Height - S(4)), S(8)))
                     g.FillPath(back, path);
             if (_selected)
                 using (var bar = new SolidBrush(Theme.RailAccent))
-                    g.FillRectangle(bar, 0, S(12), S(4), Height - S(24));
+                    g.FillRectangle(bar, 0, S(11), S(4), Height - S(22));
 
             Color color = !Enabled ? Color.FromArgb(90, Theme.RailText) : _selected ? Theme.RailAccent : _hover ? Color.White : Theme.RailText;
-            DrawGlyph(g, color, new RectangleF(0, S(8), Width, S(22)), S(18));
+            DrawGlyph(g, color, new RectangleF(0, S(5), Width, S(22)), S(18));
             using (var brush = new SolidBrush(_selected ? Color.White : color))
             using (var center = new StringFormat { Alignment = StringAlignment.Center })
-                g.DrawString(Text, Font, brush, new RectangleF(0, S(33), Width, S(20)), center);
+                g.DrawString(Text, Font, brush, new RectangleF(0, S(28), Width, S(20)), center);
         }
 
         private void PaintButton(Graphics g)
@@ -109,7 +109,7 @@ namespace FlowSnip
                 using (var back = new SolidBrush(primary ? (_hover ? Theme.AccentHover : Theme.Accent) : _hover ? Theme.ButtonHover : Theme.ButtonBack))
                     g.FillPath(back, path);
                 if (!primary)
-                    using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, path);
+                    using (var pen = new Pen(_selected ? Theme.Accent : Theme.Border, _selected ? 2 : 1)) g.DrawPath(pen, path);
             }
 
             Color text = primary ? Theme.OnAccent : Theme.HeaderText;
@@ -129,6 +129,38 @@ namespace FlowSnip
             using (var brush = new SolidBrush(color))
             using (var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 g.DrawString(_glyph, font, brush, area, center);
+        }
+    }
+
+    /// <summary>A round colour button; the chosen one has a ring around it.</summary>
+    internal sealed class ColorDot : Button
+    {
+        private readonly float _scale;
+        private bool _selected;
+
+        public Color Ink { get; }
+        public bool Selected { set { _selected = value; Invalidate(); } }
+
+        public ColorDot(string name, Color ink, float scale)
+        {
+            Ink = ink;
+            _scale = scale;
+            Text = name;
+            Cursor = Cursors.Hand;
+            Size = new Size((int)(28 * scale), (int)(28 * scale));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Parent.BackColor);
+            float inset = 6 * _scale, ring = 2 * _scale;
+            using (var fill = new SolidBrush(Ink)) g.FillEllipse(fill, inset, inset, Width - inset * 2, Height - inset * 2);
+            using (var edge = new Pen(Theme.Border)) g.DrawEllipse(edge, inset, inset, Width - inset * 2, Height - inset * 2);
+            if (_selected || (Focused && ShowFocusCues))
+                using (var pen = new Pen(_selected ? Theme.Accent : Theme.SubtleText, ring))
+                    g.DrawEllipse(pen, ring, ring, Width - ring * 2 - 1, Height - ring * 2 - 1);
         }
     }
 }

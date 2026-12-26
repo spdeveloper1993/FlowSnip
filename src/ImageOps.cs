@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace FlowSnip
 {
@@ -109,6 +110,66 @@ namespace FlowSnip
         }
 
         private static int Pack(int r, int g, int b) => unchecked((int)0xFF000000) | (r << 16) | (g << 8) | b;
+
+        private static Bitmap Copy(Bitmap src) => Crop(src, new Rectangle(Point.Empty, src.Size));
+
+        public static Bitmap WithShape(Bitmap src, Tool shape, PointF from, PointF to, Color ink, float width)
+        {
+            var bmp = Copy(src);
+            using (var g = Graphics.FromImage(bmp)) PaintShape(g, shape, from, to, ink, width);
+            return bmp;
+        }
+
+        /// <summary>Draws a box, circle or arrow. Used for the preview while dragging and for the final image.</summary>
+        public static void PaintShape(Graphics g, Tool shape, PointF from, PointF to, Color ink, float width)
+        {
+            var smoothing = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var area = RectangleF.FromLTRB(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Max(from.X, to.X), Math.Max(from.Y, to.Y));
+            using (var pen = new Pen(ink, width) { LineJoin = LineJoin.Round, StartCap = LineCap.Round })
+            {
+                if (shape == Tool.Box) g.DrawRectangle(pen, area.X, area.Y, area.Width, area.Height);
+                else if (shape == Tool.Circle) g.DrawEllipse(pen, area);
+                else if (shape == Tool.Arrow)
+                {
+                    float dx = to.X - from.X, dy = to.Y - from.Y, length = (float)Math.Sqrt(dx * dx + dy * dy);
+                    if (length > 0)
+                    {
+                        dx /= length; dy /= length;
+                        float head = Math.Min(width * 4.5f, length), half = head * 0.45f;
+                        var neck = new PointF(to.X - dx * head, to.Y - dy * head);
+                        // The line stops inside the head, so its square end does not blunt the tip.
+                        if (length > head) g.DrawLine(pen, from, new PointF(neck.X + dx * width * 0.5f, neck.Y + dy * width * 0.5f));
+                        using (var brush = new SolidBrush(ink))
+                            g.FillPolygon(brush, new[] { to, new PointF(neck.X - dy * half, neck.Y + dx * half), new PointF(neck.X + dy * half, neck.Y - dx * half) });
+                    }
+                }
+            }
+            g.SmoothingMode = smoothing;
+        }
+
+        // The same flags as a text box uses, to size the box while typing.
+        public const TextFormatFlags TextLayout = TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+
+        public static Font TextFont(float pixels) => new Font("Segoe UI Semibold", pixels, GraphicsUnit.Pixel);
+
+        public static Bitmap WithText(Bitmap src, string text, Point at, float pixels, Color ink)
+        {
+            var bmp = Copy(src);
+            using (var g = Graphics.FromImage(bmp))
+            using (var font = TextFont(pixels))
+            using (var brush = new SolidBrush(ink))
+            using (var format = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = 0 })
+            {
+                // Not TextRenderer: its ClearType blending leaves dark edges when drawing into a bitmap.
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                float width = Math.Max(1, bmp.Width - at.X);
+                float height = g.MeasureString(text, font, new SizeF(width, float.MaxValue), format).Height;
+                float y = Math.Max(0, Math.Min(at.Y, bmp.Height - height)); // move up rather than run off the bottom
+                g.DrawString(text, font, brush, new RectangleF(at.X, y, width, height + 1), format);
+            }
+            return bmp;
+        }
 
         public static byte[] ToPng(Bitmap bmp)
         {
