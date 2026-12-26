@@ -30,7 +30,11 @@ namespace QuickSnip
 
             var menu = new ContextMenuStrip();
             menu.Items.Add("New snip\tCtrl+~", null, (s, e) => Snip());
-            menu.Items.Add("Open Pictures folder", null, (s, e) => Process.Start("explorer.exe", "\"" + SnipFile.Folder + "\""));
+            menu.Items.Add("Open snips folder", null, (s, e) =>
+            {
+                System.IO.Directory.CreateDirectory(SnipFile.Folder); // may not exist before the first snip
+                Process.Start("explorer.exe", "\"" + SnipFile.Folder + "\"");
+            });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("About QuickSnip", null, (s, e) => AboutForm.Open(null));
             menu.Items.Add("Exit", null, (s, e) => ExitThread());

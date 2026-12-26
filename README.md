@@ -1,7 +1,7 @@
 # QuickSnip
 
 A small screenshot tool for Windows 10 and 11. Press **Ctrl+~**, drag over an area, then crop, blur, copy or open it in Paint.
-Each snip is saved to your Pictures folder automatically. Nothing is uploaded; QuickSnip makes no network connections.
+Each snip is saved to `Pictures\QuickSnip` automatically; the folder is created if it is missing. Nothing is uploaded; QuickSnip makes no network connections.
 
 > Developed by SP. Vibe-coded with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant.
 
@@ -9,7 +9,7 @@ Each snip is saved to your Pictures folder automatically. Nothing is uploaded; Q
 
 ## Download
 
-Get `QuickSnip-Setup-1.1.0.exe` from the [latest release](https://github.com/spdeveloper1993/QuickSnip/releases/latest).
+Get `QuickSnip-Setup-1.2.0.exe` from the [latest release](https://github.com/spdeveloper1993/QuickSnip/releases/latest).
 
 Run it and accept the administrator prompt. It installs to `C:\Program Files\QuickSnip`, registers the QuickSnip
 service (automatic start) and starts it. The installer is not code-signed, so SmartScreen may show

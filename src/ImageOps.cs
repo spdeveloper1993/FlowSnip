@@ -120,11 +120,11 @@ namespace QuickSnip
         }
     }
 
-    /// <summary>The PNG in the user's Pictures folder that belongs to one snip.</summary>
+    /// <summary>The PNG in the user's Pictures\QuickSnip folder that belongs to one snip.</summary>
     internal sealed class SnipFile
     {
         // Asks Windows for the folder, so a Pictures folder moved to OneDrive or another drive works.
-        public static string Folder => Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "QuickSnip");
 
         public string FilePath { get; }
 
@@ -139,6 +139,7 @@ namespace QuickSnip
 
         public void Write(Bitmap image)
         {
+            Directory.CreateDirectory(Folder); // every time, in case it was deleted while we were running
             File.WriteAllBytes(FilePath, ImageOps.ToPng(image));
             _written = File.GetLastWriteTimeUtc(FilePath);
         }

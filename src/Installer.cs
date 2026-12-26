@@ -45,7 +45,7 @@ namespace QuickSnip
                 if (install) Install(self); else Uninstall();
                 MessageBox.Show(install
                     ? "QuickSnip is installed and running.\n\nPress Ctrl+~ to take a screenshot. It starts automatically with Windows."
-                    : "QuickSnip has been removed. Your screenshots are still in Pictures.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    : "QuickSnip has been removed. Your screenshots are still in Pictures\\QuickSnip.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
             catch (Exception ex)
