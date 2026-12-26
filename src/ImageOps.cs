@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     internal static class ImageOps
     {
@@ -124,6 +124,7 @@ namespace QuickSnip
     internal sealed class SnipFile
     {
         // Asks Windows for the folder, so a Pictures folder moved to OneDrive or another drive works.
+        // The folder keeps the app's first name, so older and newer snips stay together.
         public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "QuickSnip");
 
         public string FilePath { get; }

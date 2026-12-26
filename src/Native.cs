@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     internal static class Native
     {

@@ -8,7 +8,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     internal enum Tool { None, Crop, Blur }
 
@@ -31,7 +31,7 @@ namespace QuickSnip
         public EditorForm(Bitmap image)
         {
             _image = image;
-            Text = "QuickSnip";
+            Text = "FlowSnip";
             Icon = TrayApp.LoadIcon(new Size(32, 32));
             AutoScaleMode = AutoScaleMode.None;
             BackColor = Theme.Chrome;
@@ -59,7 +59,7 @@ namespace QuickSnip
             _undoButton = Make("Undo", "\uE7A7", "Undo (Ctrl+Z)", ButtonLook.Rail, () => Step(_undo, _redo));
             _redoButton = Make("Redo", "\uE7A6", "Redo (Ctrl+Y)", ButtonLook.Rail, () => Step(_redo, _undo));
             var newSnip = Make("New", "\uE710", "New snip (Ctrl+N)", ButtonLook.Rail, () => NewSnipRequested?.Invoke());
-            var about = Make("About", "\uE946", "About QuickSnip (F1)", ButtonLook.Rail, () => AboutForm.Open(this));
+            var about = Make("About", "\uE946", "About FlowSnip (F1)", ButtonLook.Rail, () => AboutForm.Open(this));
             about.Dock = DockStyle.Bottom;
             // Docked controls stack in reverse of the order they are added.
             foreach (var b in new[] { _redoButton, _undoButton, _blur, _crop, newSnip })

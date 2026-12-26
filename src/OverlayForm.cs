@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     /// <summary>Shows the frozen screen, dimmed, and lets the user drag out an area.</summary>
     internal sealed class OverlayForm : Form
@@ -31,7 +31,7 @@ namespace QuickSnip
                 g.FillRectangle(shade, 0, 0, shot.Width, shot.Height);
             }
 
-            Text = "QuickSnip capture";
+            Text = "FlowSnip capture";
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;

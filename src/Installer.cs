@@ -9,18 +9,21 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     /// <summary>Installs to Program Files and registers the service, or undoes both. Needs administrator rights.</summary>
     internal static class Installer
     {
-        private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QuickSnip";
+        private const string OldName = "QuickSnip"; // what versions 1.0 to 1.2 were called
+        private const string UninstallKeys = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\";
 
         // Program Files, because the service runs as LocalSystem and only administrators may change its exe.
-        private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Program.Name);
-        private static readonly string Exe = Path.Combine(Dir, "QuickSnip.exe");
-        private static readonly string Shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "QuickSnip.lnk");
+        private static readonly string Dir = DirOf(Program.Name), Exe = ExeOf(Program.Name);
         private static readonly string Sc = Path.Combine(Environment.SystemDirectory, "sc.exe");
+
+        private static string DirOf(string app) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), app);
+        private static string ExeOf(string app) => Path.Combine(DirOf(app), app + ".exe");
+        private static string ShortcutOf(string app) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), app + ".lnk");
 
         public static int Run(bool install)
         {
@@ -44,8 +47,8 @@ namespace QuickSnip
             {
                 if (install) Install(self); else Uninstall();
                 MessageBox.Show(install
-                    ? "QuickSnip is installed and running.\n\nPress Ctrl+~ to take a screenshot. It starts automatically with Windows."
-                    : "QuickSnip has been removed. Your screenshots are still in Pictures\\QuickSnip.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ? "FlowSnip is installed and running.\n\nPress Ctrl+~ to take a screenshot. It starts automatically with Windows."
+                    : "FlowSnip has been removed. Your screenshots are still in Pictures\\QuickSnip.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
             catch (Exception ex)
@@ -57,26 +60,27 @@ namespace QuickSnip
 
         private static void Install(string self)
         {
-            if (string.Equals(self, Exe, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("QuickSnip is already installed.");
-            StopEverything();
+            if (string.Equals(self, Exe, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("FlowSnip is already installed.");
+            RemoveOldName();
+            Stop(Program.Name);
             Directory.CreateDirectory(Dir);
             // Not File.Copy, which would also copy the "downloaded from the internet" mark.
             File.WriteAllBytes(Exe, File.ReadAllBytes(self));
 
-            string config = $"{Program.Name} binPath= \"\\\"{Exe}\\\" --service\" start= auto DisplayName= \"QuickSnip\"";
-            RunSc((ServiceExists() ? "config " : "create ") + config);
-            RunSc($"description {Program.Name} \"Starts the QuickSnip screenshot tool (Ctrl+~) for each signed-in user.\"");
+            string config = $"{Program.Name} binPath= \"\\\"{Exe}\\\" --service\" start= auto DisplayName= \"FlowSnip\"";
+            RunSc((ServiceExists(Program.Name) ? "config " : "create ") + config);
+            RunSc($"description {Program.Name} \"Starts the FlowSnip screenshot tool (Ctrl+~) for each signed-in user.\"");
             RunSc($"failure {Program.Name} reset= 86400 actions= restart/5000/restart/5000/restart/60000");
 
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            dynamic link = shell.CreateShortcut(Shortcut);
+            dynamic link = shell.CreateShortcut(ShortcutOf(Program.Name));
             link.TargetPath = Exe;
             link.Description = "Take a screenshot";
             link.Save();
 
-            using (var key = Registry.LocalMachine.CreateSubKey(UninstallKey))
+            using (var key = Registry.LocalMachine.CreateSubKey(UninstallKeys + Program.Name))
             {
-                key.SetValue("DisplayName", "QuickSnip");
+                key.SetValue("DisplayName", "FlowSnip");
                 key.SetValue("DisplayVersion", Application.ProductVersion.Split('+')[0]);
                 key.SetValue("DisplayIcon", Exe);
                 key.SetValue("InstallLocation", Dir);
@@ -94,10 +98,8 @@ namespace QuickSnip
 
         private static void Uninstall()
         {
-            StopEverything();
-            if (ServiceExists()) RunSc("delete " + Program.Name);
-            File.Delete(Shortcut);
-            Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, false);
+            Stop(Program.Name);
+            Unregister(Program.Name);
             if (!Directory.Exists(Dir)) return;
 
             // This exe can't delete itself while it runs, so remove the folder once the message box is closed.
@@ -106,33 +108,50 @@ namespace QuickSnip
             { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory });
         }
 
-        private static bool ServiceExists()
+        /// <summary>Replaces an installed QuickSnip: two copies would fight over Ctrl+~.</summary>
+        private static void RemoveOldName()
+        {
+            Stop(OldName);
+            Unregister(OldName);
+            try { if (Directory.Exists(DirOf(OldName))) Directory.Delete(DirOf(OldName), true); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { } // unused leftovers, not worth failing for
+        }
+
+        private static void Unregister(string app)
+        {
+            if (ServiceExists(app)) RunSc("delete " + app);
+            File.Delete(ShortcutOf(app));
+            Registry.LocalMachine.DeleteSubKeyTree(UninstallKeys + app, false);
+        }
+
+        private static bool ServiceExists(string app)
         {
             var all = ServiceController.GetServices();
-            try { return all.Any(s => s.ServiceName == Program.Name); }
+            try { return all.Any(s => s.ServiceName == app); }
             finally { foreach (var s in all) s.Dispose(); }
         }
 
-        private static void StopEverything()
+        /// <summary>Stops the service and every running copy of the app.</summary>
+        private static void Stop(string app)
         {
-            if (ServiceExists())
-                using (var service = new ServiceController(Program.Name))
+            if (ServiceExists(app))
+                using (var service = new ServiceController(app))
                     if (service.Status != ServiceControllerStatus.Stopped)
                     {
                         service.Stop();
                         service.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(30));
                     }
 
-            Program.Signal(Program.QuitEvent); // a copy started by hand, possibly from another folder
+            Program.Signal(@"Local\" + app + ".Quit"); // a copy started by hand, possibly from another folder
             Thread.Sleep(500);
 
             int me = Process.GetCurrentProcess().Id;
-            foreach (var p in Process.GetProcessesByName(Program.Name))
+            foreach (var p in Process.GetProcessesByName(app))
                 using (p)
                 {
                     try
                     {
-                        if (p.Id == me || !string.Equals(p.MainModule.FileName, Exe, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (p.Id == me || !string.Equals(p.MainModule.FileName, ExeOf(app), StringComparison.OrdinalIgnoreCase)) continue;
                         p.Kill();
                         p.WaitForExit(5000);
                     }

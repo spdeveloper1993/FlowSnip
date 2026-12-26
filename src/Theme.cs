@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     /// <summary>The Flow Dark palette from Dicom Flow.</summary>
     internal static class Theme
@@ -29,14 +29,14 @@ namespace QuickSnip
             return p;
         }
 
-        /// <summary>The teal "QS" badge, in the style of the Dicom Flow one.</summary>
+        /// <summary>The teal "FS" badge, in the style of the Dicom Flow one.</summary>
         public static void DrawLogo(Graphics g, Rectangle r)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var back = new SolidBrush(RailAccent))
             using (var path = Rounded(r, r.Width * 0.3f)) g.FillPath(back, path);
             using (var font = new Font("Segoe UI Black", r.Width * 0.43f, GraphicsUnit.Pixel))
-                TextRenderer.DrawText(g, "QS", font, r, Rail,
+                TextRenderer.DrawText(g, "FS", font, r, Rail,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }

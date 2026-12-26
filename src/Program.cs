@@ -4,21 +4,21 @@ using System.ServiceProcess;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     internal static class Program
     {
-        public const string Name = "QuickSnip";
-        public const string SnipEvent = @"Local\QuickSnip.Snip";
-        public const string QuitEvent = @"Local\QuickSnip.Quit";
+        public const string Name = "FlowSnip";
+        public const string SnipEvent = @"Local\FlowSnip.Snip";
+        public const string QuitEvent = @"Local\FlowSnip.Quit";
 
         [STAThread]
         private static int Main(string[] args)
         {
             string mode = args.FirstOrDefault() ?? "";
-            // The download is this same exe named QuickSnip-Setup-<version>.exe: double-clicking it installs.
+            // The download is this same exe named FlowSnip-Setup-<version>.exe: double-clicking it installs.
             string file = System.IO.Path.GetFileName(typeof(Program).Assembly.Location);
-            if (mode == "" && file.StartsWith("QuickSnip-Setup", StringComparison.OrdinalIgnoreCase)) mode = "--install";
+            if (mode == "" && file.StartsWith("FlowSnip-Setup", StringComparison.OrdinalIgnoreCase)) mode = "--install";
             if (mode == "--service")
             {
                 ServiceBase.Run(new LauncherService());
@@ -33,7 +33,7 @@ namespace QuickSnip
 
             // --background is how the service starts us: stay quiet in the tray.
             bool background = mode == "--background";
-            using (var mutex = new Mutex(true, @"Local\QuickSnip.Running", out bool first))
+            using (var mutex = new Mutex(true, @"Local\FlowSnip.Running", out bool first))
             {
                 if (!first)
                 {

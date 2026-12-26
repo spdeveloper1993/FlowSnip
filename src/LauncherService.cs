@@ -9,7 +9,7 @@ using System.ServiceProcess;
 using System.Text;
 using System.Threading;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     /// <summary>
     /// The Windows service. Services run in an isolated session with no desktop, so they can't show windows

@@ -4,9 +4,9 @@
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <LangVersion>latest</LangVersion>
-    <RootNamespace>QuickSnip</RootNamespace>
-    <AssemblyName>QuickSnip</AssemblyName>
-    <Version>1.2.0</Version>
+    <RootNamespace>FlowSnip</RootNamespace>
+    <AssemblyName>FlowSnip</AssemblyName>
+    <Version>1.3.0</Version>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>

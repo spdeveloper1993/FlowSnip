@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     /// <summary>Lives in the tray, listens for the hotkey, and runs the capture flow.</summary>
     internal sealed class TrayApp : ApplicationContext
@@ -36,13 +36,13 @@ namespace QuickSnip
                 Process.Start("explorer.exe", "\"" + SnipFile.Folder + "\"");
             });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("About QuickSnip", null, (s, e) => AboutForm.Open(null));
+            menu.Items.Add("About FlowSnip", null, (s, e) => AboutForm.Open(null));
             menu.Items.Add("Exit", null, (s, e) => ExitThread());
 
             _tray = new NotifyIcon
             {
                 Icon = LoadIcon(SystemInformation.SmallIconSize),
-                Text = "QuickSnip (Ctrl+~)",
+                Text = "FlowSnip (Ctrl+~)",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -60,7 +60,7 @@ namespace QuickSnip
             if (!ok)
                 _tray.ShowBalloonTip(8000, "Ctrl+~ is taken", "Another program is using Ctrl+~. Double-click this icon to snip.", ToolTipIcon.Warning);
             else if (showWelcome)
-                _tray.ShowBalloonTip(4000, "QuickSnip is running", "Press Ctrl+~ to take a screenshot.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(4000, "FlowSnip is running", "Press Ctrl+~ to take a screenshot.", ToolTipIcon.Info);
         }
 
         private EventWaitHandle Listen(string name, int message)
@@ -137,7 +137,7 @@ namespace QuickSnip
             public MessageWindow(Action<int> onMessage)
             {
                 _onMessage = onMessage;
-                CreateHandle(new CreateParams { Caption = "QuickSnip.Messages" });
+                CreateHandle(new CreateParams { Caption = "FlowSnip.Messages" });
             }
 
             protected override void WndProc(ref Message m)

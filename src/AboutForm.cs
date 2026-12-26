@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace QuickSnip
+namespace FlowSnip
 {
     internal sealed class AboutForm : Form
     {
@@ -23,7 +23,7 @@ namespace QuickSnip
             using (var g = CreateGraphics()) scale = g.DpiX / 96f;
             int S(int v) => (int)(v * scale);
 
-            Text = "About QuickSnip";
+            Text = "About FlowSnip";
             Icon = TrayApp.LoadIcon(new Size(32, 32));
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -42,7 +42,7 @@ namespace QuickSnip
                 Text = text, Font = new Font(font, size), ForeColor = color, AutoSize = true, Location = new Point(S(x), S(y))
             });
             string version = Application.ProductVersion.Split('+')[0];
-            Line("QuickSnip " + version, "Segoe UI Semibold", 14f, Theme.HeaderText, 94, 22);
+            Line("FlowSnip " + version, "Segoe UI Semibold", 14f, Theme.HeaderText, 94, 22);
             Line("Developed by SP", "Segoe UI Semibold", 10f, Theme.Accent, 95, 54);
             Line("Screenshots with crop and blur. Press Ctrl+~ to start.", "Segoe UI", 9f, Theme.SubtleText, 22, 102);
 
