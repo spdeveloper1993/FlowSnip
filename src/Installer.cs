@@ -48,7 +48,7 @@ namespace FlowSnip
                 if (install) Install(self); else Uninstall();
                 MessageBox.Show(install
                     ? "FlowSnip is installed and running.\n\nPress Ctrl+~ to take a screenshot. It starts automatically with Windows."
-                    : "FlowSnip has been removed. Your screenshots are still in Pictures\\QuickSnip.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    : "FlowSnip has been removed. Your screenshots are still in Pictures\\FlowSnip.", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
             catch (Exception ex)

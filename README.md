@@ -1,7 +1,7 @@
 # FlowSnip
 
 A small screenshot tool for Windows 10 and 11. Press **Ctrl+~**, drag over an area, then crop, blur, copy or open it in Paint.
-Each snip is saved to `Pictures\QuickSnip` automatically; the folder is created if it is missing. Nothing is uploaded; FlowSnip makes no network connections.
+Each snip is saved to `Pictures\FlowSnip` automatically; the folder is created if it is missing. Nothing is uploaded; FlowSnip makes no network connections.
 
 > Developed by SP. Vibe-coded with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant.
 
@@ -9,7 +9,7 @@ Each snip is saved to `Pictures\QuickSnip` automatically; the folder is created 
 
 ## Download
 
-Get `FlowSnip-Setup-1.3.0.exe` from the [latest release](https://github.com/spdeveloper1993/FlowSnip/releases/latest).
+Get `FlowSnip-Setup-1.3.1.exe` from the [latest release](https://github.com/spdeveloper1993/FlowSnip/releases/latest).
 
 Run it and accept the administrator prompt. It installs to `C:\Program Files\FlowSnip`, registers the FlowSnip
 service (automatic start) and starts it. The installer is not code-signed, so SmartScreen may show
@@ -17,7 +17,7 @@ service (automatic start) and starts it. The installer is not code-signed, so Sm
 
 Remove it from Settings > Apps. Your screenshots are kept.
 
-FlowSnip was called QuickSnip up to version 1.2. The installer removes QuickSnip if it finds it, and snips stay in the same folder.
+FlowSnip was called QuickSnip up to version 1.2. The installer removes QuickSnip if it finds it. Snips taken before version 1.3.1 stay in `Pictures\QuickSnip`.
 
 Needs 64-bit Windows with .NET Framework 4.8, which Windows 11 and current Windows 10 already include.
 

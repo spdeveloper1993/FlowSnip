@@ -120,12 +120,11 @@ namespace FlowSnip
         }
     }
 
-    /// <summary>The PNG in the user's Pictures\QuickSnip folder that belongs to one snip.</summary>
+    /// <summary>The PNG in the user's Pictures\FlowSnip folder that belongs to one snip.</summary>
     internal sealed class SnipFile
     {
         // Asks Windows for the folder, so a Pictures folder moved to OneDrive or another drive works.
-        // The folder keeps the app's first name, so older and newer snips stay together.
-        public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "QuickSnip");
+        public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "FlowSnip");
 
         public string FilePath { get; }
 
